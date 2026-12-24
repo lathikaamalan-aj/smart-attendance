@@ -172,6 +172,17 @@ input,select,.seg,.btn,.dp button.ar{background:#fff!important}
 #gate button{position:relative;color:#0b1f4d;background:linear-gradient(160deg,#fff,#e3edff);box-shadow:inset 0 1px 0 #fff,0 30px 60px rgba(37,99,235,.25)}
 .rg{position:fixed;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:3px solid #3b82f6;z-index:201;pointer-events:none}
 </style>
+<style>
+#v-dashboard .grid{grid-template-columns:1fr}#v-dashboard .grid>.col:nth-child(2){display:none}
+.banner{position:relative;overflow:hidden;color:#fff;background:linear-gradient(120deg,#1d4ed8,#3b82f6 55%,#60a5fa,#2563eb)!important;background-size:250% 250%!important;animation:flow 9s ease infinite;padding:30px!important}
+@keyframes flow{50%{background-position:100% 50%}}
+.banner h2,.banner p{color:#fff!important}.banner .art{animation:bob 4s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-10px)}}
+.banner::after{content:"";position:absolute;top:0;bottom:0;width:90px;left:-30%;transform:skewX(-20deg);background:rgba(255,255,255,.18);animation:shine 5s infinite}@keyframes shine{40%,100%{left:130%}}
+.cnt{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}.cnt span{padding:8px 16px;border-radius:12px;background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.35)}.cnt b{font-size:22px;margin-right:6px}
+.duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:22px}
+.ring{position:relative;width:180px;margin:8px auto}.ring svg{transform:rotate(-90deg);display:block}.ring circle{fill:none;stroke-width:13;stroke-linecap:round}.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:var(--ink)}
+.mid{text-align:center}.nx h3{font-size:24px;margin:12px 0 6px}
+</style>
 </head>
 <body class="{{ 'female-theme' if student.gender == 'Female' else 'male-theme' }}" data-name="{{ student.name }}" data-id="{{ student.student_id }}" data-user="{{ student.username }}" data-year="{{ student.year }}" data-dept="{{ student.department }}">
 
@@ -463,6 +474,21 @@ gsap.timeline()
 .from(".top",{y:-72,duration:.6,ease:"power3.out",clearProps:"all"},1.15)
 .from(".side",{x:-80,opacity:0,duration:.7,ease:"power3.out",clearProps:"all"},1.2)
 .from(".view.on .card",{y:40,scale:.94,opacity:0,stagger:.12,duration:.7,ease:"back.out(1.4)",clearProps:"all"},1.3);};})();
+</script>
+<script>
+(function(){const q=i=>document.getElementById(i),banner=document.querySelector("#v-dashboard .banner");
+banner.children[0].insertAdjacentHTML("beforeend",'<div class="cnt"><span><b id="wP">0</b>Present</span><span><b id="wA">0</b>Absent</span><span><b id="wT">0</b>Total classes</span></div>');
+banner.insertAdjacentHTML("afterend",'<div class="duo"><div class="card mid"><h2>Overall Attendance</h2><div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" stroke="#dbeafe"/><circle id="rg" cx="60" cy="60" r="52" stroke="#2563eb" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" style="transition:stroke-dashoffset .5s"/></svg><b id="rgT">0%</b></div><span id="rgS"></span></div><div class="card nx"><h2>Today\'s Next Class</h2><div id="nx">Loading…</div></div></div>');
+function sync(){["P","A","T"].forEach(k=>q("w"+k).textContent=q("q"+k).textContent);
+const t=q("donutPct").textContent,n=parseFloat(t)||0;q("rgT").textContent=t;q("rg").style.strokeDashoffset=100-n;
+q("rgS").textContent=+q("qT").textContent?(n>=75?"Safe: 75% or above":"Low: below 75%"):"No classes marked yet";}
+function next(){const rows=[...q("dashToday").rows];if(!rows.length)return;const box=q("nx");box.textContent="";
+const r=rows.find(x=>x.cells.length>2&&!/present|absent/i.test(x.cells[2].textContent));
+const add=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;box.append(e)};
+if(r){add("h3",r.cells[1].textContent);add("p",r.cells[0].textContent+" · "+r.cells[2].textContent)}
+else add("p",rows[0].cells.length>2?"All of today's classes are marked.":rows[0].textContent);}
+const watch=(el,f)=>{new MutationObserver(f).observe(el,{childList:true,characterData:true,subtree:true});f()};
+["qP","qA","qT","donutPct"].forEach(i=>watch(q(i),sync));watch(q("dashToday"),next);})();
 </script>
 </body>
 </html>
