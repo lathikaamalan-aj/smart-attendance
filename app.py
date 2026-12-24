@@ -4232,3 +4232,7 @@ if __name__ == "__main__":
         debug=False,
         use_reloader=False
     )
+@app.errorhandler(500)
+def show_error(e):
+        err = getattr(e, "original_exception", e)
+        return f"ERROR: {type(err).__name__}: {err}", 500
