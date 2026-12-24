@@ -289,6 +289,11 @@ def restore_faces_from_db():
         print("FACE RESTORE TRAIN:", ok, msg)
 
 
+def default_password(student_id):
+    """First 4 digits (college code) + last 2 digits of the register number."""
+    return student_id[:4] + student_id[-2:]
+
+
 # =========================================================
 # LOGIN
 # =========================================================
@@ -539,14 +544,12 @@ def register():
 
     name = data.get("name", "").strip()
     student_id = data.get("student_id", "").strip()
-    username = data.get("username", "").strip()
-    password = data.get("password", "").strip()
     year = data.get("year", "").strip()
     department = data.get("department", "").strip()
     email = data.get("email", "").strip()
     phone = data.get("phone", "").strip()
 
-    if not all([name, student_id, username, password, year, department, email, phone]):
+    if not all([name, student_id, year, department, email, phone]):
         return jsonify({"success": False, "message": "Please fill all fields."}), 400
 
     if not re.fullmatch(r"\d{12}", student_id):
@@ -555,11 +558,9 @@ def register():
             "message": "Register number must contain exactly 12 digits."
         }), 400
 
-    if len(password) < 6:
-        return jsonify({
-            "success": False,
-            "message": "Password must contain at least 6 characters."
-        }), 400
+    # Register number is the username; password is generated from it.
+    username = student_id
+    password = default_password(student_id)
 
     if not re.fullmatch(r"\S+@\S+\.\S+", email):
         return jsonify({
@@ -592,7 +593,7 @@ def register():
             message = (
                 "Register number already exists."
                 if existing_student["student_id"] == student_id
-                else "Username already exists."
+                else "Register number already exists."
             )
             db.close()
             db = None
@@ -606,7 +607,7 @@ def register():
         if existing_user:
             db.close()
             db = None
-            return jsonify({"success": False, "message": "Username already exists."}), 400
+            return jsonify({"success": False, "message": "Register number already exists."}), 400
 
         db.execute(
             """
@@ -631,7 +632,7 @@ def register():
 
         return jsonify({
             "success": True,
-            "message": "Account created successfully. Please complete face enrollment.",
+            "message": "Account created. Password = first 4 + last 2 digits of your Register No.",
             "redirect": "/face_enrollment"
         })
 
@@ -645,7 +646,7 @@ def register():
         print("REGISTER INTEGRITY ERROR:", e)
         return jsonify({
             "success": False,
-            "message": "Student ID or username already exists."
+            "message": "Register number already exists."
         }), 400
 
     except Exception as e:
@@ -1021,22 +1022,15 @@ def upload_students_csv():
             for h in rows[0]
         ]
 
-        required_headers = [
-            "student_id",
-            "name",
-            "username",
-            "password",
-            "year",
-            "department"
-        ]
+        # New format, or the old one (old username/password values are ignored)
+        new_format = ["student_id", "name", "year", "department"]
+        old_format = ["student_id", "name", "username", "password",
+                      "year", "department"]
 
-        if headers != required_headers:
-
+        if headers not in (new_format, old_format):
             return jsonify({
                 "success": False,
-                "message":
-                "Invalid CSV columns. Use: "
-                "student_id, name, username, password, year, department"
+                "message": "Invalid CSV columns. Use: student_id, name, year, department"
             }), 400
 
         db = get_db_connection()
@@ -1051,22 +1045,24 @@ def upload_students_csv():
             if not row or not any(str(cell).strip() for cell in row):
                 continue
 
-            if len(row) < 6:
-
+            if len(row) < len(headers):
                 skipped += 1
-
-                errors.append(
-                    f"Row {row_number}: Not enough columns"
-                )
-
+                errors.append(f"Row {row_number}: Not enough columns")
                 continue
 
-            student_id = str(row[0]).strip()
-            name = str(row[1]).strip()
-            username = str(row[2]).strip()
-            password = str(row[3]).strip()
-            year = str(row[4]).strip()
-            department = str(row[5]).strip()
+            values = {h: str(row[i]).strip() for i, h in enumerate(headers)}
+            student_id = values["student_id"]
+            name = values["name"]
+            year = values["year"]
+            department = values["department"]
+
+            if not re.fullmatch(r"\d{12}", student_id):
+                skipped += 1
+                errors.append(f"Row {row_number}: Register number must be 12 digits")
+                continue
+
+            username = student_id
+            password = default_password(student_id)
 
             if not all([
                 student_id,
@@ -1083,6 +1079,16 @@ def upload_students_csv():
                     f"Row {row_number}: Missing required value"
                 )
 
+                continue
+
+            if db.execute(
+                "SELECT 1 FROM students WHERE student_id = ? OR username = ?",
+                (student_id, username)
+            ).fetchone() or db.execute(
+                "SELECT 1 FROM users WHERE username = ?", (username,)
+            ).fetchone():
+                skipped += 1
+                errors.append(f"Row {row_number}: Register number already exists")
                 continue
 
             try:
@@ -1180,8 +1186,6 @@ def add_student():
 
         student_id = str(data.get("student_id", "")).strip()
         name = str(data.get("name", "")).strip()
-        username = str(data.get("username", "")).strip()
-        password = str(data.get("password", "")).strip()
         year = str(data.get("year", "")).strip()
         department = str(data.get("department", "")).strip()
 
@@ -1189,8 +1193,6 @@ def add_student():
         if not all([
             student_id,
             name,
-            username,
-            password,
             year,
             department
         ]):
@@ -1198,6 +1200,15 @@ def add_student():
                 "success": False,
                 "message": "Please fill all fields."
             }), 400
+
+        if not re.fullmatch(r"\d{12}", student_id):
+            return jsonify({
+                "success": False,
+                "message": "Register number must contain exactly 12 digits."
+            }), 400
+
+        username = student_id
+        password = default_password(student_id)
 
         db = get_db_connection()
 
@@ -1393,7 +1404,6 @@ def update_student():
 
         student_db_id = data.get("id")
         name = data.get("name", "").strip()
-        username = data.get("username", "").strip()
         year = data.get("year", "").strip()
         department = data.get("department", "").strip()
 
@@ -1405,7 +1415,7 @@ def update_student():
                 "message": "Student ID is missing."
             }), 400
 
-        if not name or not username or not year or not department:
+        if not name or not year or not department:
 
             return jsonify({
                 "success": False,
@@ -1431,6 +1441,7 @@ def update_student():
             }), 404
 
         old_username = student["username"]
+        username = student["student_id"]   # always the register number
 
         # CHECK USERNAME
         existing_user = db.execute("""
