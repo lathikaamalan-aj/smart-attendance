@@ -128,26 +128,33 @@ img,video{max-width:100%}
 }
 </style>
 <style>
-:root,body.male-theme,body.female-theme{--bg:#10090D;--card:rgba(41,19,29,.66);--soft:rgba(112,31,58,.22);--line:rgba(240,166,188,.18);--ink:#fff;--text:#f3dce3;--muted:#bf98a6;--ac:#C04B70;--ac2:#701F3A;--acs:rgba(192,75,112,.22);--acl:rgba(240,166,188,.35);--ok-bg:rgba(18,163,107,.18);--bad-bg:rgba(229,72,77,.18);--warn-bg:rgba(232,163,23,.18)}
-html{background:#10090D;color-scheme:dark}body{background:transparent!important}
+:root,body.male-theme,body.female-theme{--bg:#060B18;--card:rgba(15,31,61,.66);--soft:rgba(29,78,216,.22);--line:rgba(191,219,254,.18);--ink:#fff;--text:#dbe7fb;--muted:#8fa6cc;--ac:#3B82F6;--ac2:#1D4ED8;--acs:rgba(59,130,246,.22);--acl:rgba(191,219,254,.35);--ok-bg:rgba(18,163,107,.18);--bad-bg:rgba(229,72,77,.18);--warn-bg:rgba(232,163,23,.18)}
+html{background:#060B18;color-scheme:dark}body{background:transparent!important}
 #bg3d{position:fixed;inset:0;z-index:-1;pointer-events:none}
-.top,footer{background:rgba(16,9,13,.7)!important;backdrop-filter:blur(14px)}
+.top,footer{background:rgba(6,11,24,.7)!important;backdrop-filter:blur(14px)}
 .card,.st,.sk,.fl{background:var(--card)!important;border-color:var(--line)!important;backdrop-filter:blur(14px)}
-.pop,.mo .card{background:#29131D!important}
-input,select,.seg,.btn,.dp button.ar{background:rgba(41,19,29,.9)!important;color:var(--text)!important;border-color:var(--line)!important}
-.seg button.on,.btn:hover{background:#701F3A!important;color:#fff!important}
-.nl .i,.link,.ibtn{color:#F0A6BC}
-.side{margin:14px;height:calc(100vh - 100px)!important;top:86px!important;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line)!important;border-radius:34px/70px;background:linear-gradient(160deg,rgba(240,166,188,.14),rgba(41,19,29,.72) 35%,rgba(16,9,13,.8))!important;backdrop-filter:blur(22px);box-shadow:inset 0 1px 0 rgba(240,166,188,.35),0 30px 60px rgba(0,0,0,.55);transform-origin:center}
-.nl.on{background:linear-gradient(90deg,rgba(192,75,112,.45),rgba(112,31,58,.25));color:#fff;box-shadow:inset 0 0 0 1px var(--line)}
-.nl.on::before{display:none}.nl.on .i{background:#F0A6BC;color:#29131D;border-radius:8px;padding:2px;width:24px;height:24px}
+.pop,.mo .card{background:#0F1F3D!important}
+input,select,.seg,.btn,.dp button.ar{background:rgba(15,31,61,.9)!important;color:var(--text)!important;border-color:var(--line)!important}
+.seg button.on,.btn:hover{background:#1D4ED8!important;color:#fff!important}
+.nl .i,.link,.ibtn{color:#BFDBFE}
+.side{margin:14px;height:calc(100vh - 100px)!important;top:86px!important;overflow-y:auto;overflow-x:hidden;border:1px solid var(--line)!important;border-radius:34px/70px;background:linear-gradient(160deg,rgba(191,219,254,.14),rgba(15,31,61,.72) 35%,rgba(6,11,24,.8))!important;backdrop-filter:blur(22px);box-shadow:inset 0 1px 0 rgba(191,219,254,.35),0 30px 60px rgba(0,0,0,.55);transform-origin:center}
+.nl.on{background:linear-gradient(90deg,rgba(59,130,246,.45),rgba(29,78,216,.25));color:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.nl.on::before{display:none}.nl.on .i{background:#BFDBFE;color:#0F1F3D;border-radius:8px;padding:2px;width:24px;height:24px}
 .sh{text-align:center;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--line)}
-.sh .av{width:58px;height:58px;margin:8px auto;box-shadow:0 0 0 3px rgba(240,166,188,.35)}.sh b{display:block;color:#fff}.sh small{color:var(--muted)}
-.tg{float:right;color:#F0A6BC;font-size:20px}
-.planet{margin-top:16px;height:120px;border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative;background:#10090D}
-.planet canvas,.planet spline-viewer{width:100%;height:100%;display:block}.planet em{position:absolute;left:14px;bottom:10px;font:italic 26px Georgia,serif;color:#F0A6BC}
+.sh .av{width:58px;height:58px;margin:8px auto;box-shadow:0 0 0 3px rgba(191,219,254,.35)}.sh b{display:block;color:#fff}.sh small{color:var(--muted)}
+.tg{float:right;color:#BFDBFE;font-size:20px}
+.planet{margin-top:16px;height:120px;border:1px solid var(--line);border-radius:20px;overflow:hidden;position:relative;background:#060B18}
+.planet canvas,.planet spline-viewer{width:100%;height:100%;display:block}.planet em{position:absolute;left:14px;bottom:10px;font:italic 26px Georgia,serif;color:#BFDBFE}
 @media(min-width:861px){.wrap{transition:grid-template-columns .45s}.wrap.mini{grid-template-columns:106px minmax(0,1fr)}
 .mini .side{padding:18px 10px}.mini .nl{font-size:0;justify-content:center;padding:12px 0;gap:0}.mini .sh b,.mini .sh small,.mini .planet{display:none}.mini .sh .av{width:42px;height:42px}.mini .tg{float:none}}
-@media(max-width:860px){.side{margin:0;top:72px!important;height:calc(100vh - 72px)!important;background:#29131D!important}.side:not(.on){transform:translateX(-110%)!important}.tg{display:none}}
+@media(max-width:860px){.side{margin:0;top:72px!important;height:calc(100vh - 72px)!important;background:#0F1F3D!important}.side:not(.on){transform:translateX(-110%)!important}.tg{display:none}}
+</style>
+<style>
+#v-dashboard #stats,#v-dashboard .grid>.col:first-child>.card:not(.banner),#v-dashboard .grid>.col:nth-child(2)>.card:not(:first-child):not(.login){display:none}
+.login p{display:flex;justify-content:space-between;gap:12px;margin:0;padding:10px 0;border-bottom:1px solid var(--line)}.login b{color:#fff}
+#gate{position:fixed;inset:0;z-index:200;display:grid;place-items:center;background:rgba(6,11,24,.82);backdrop-filter:blur(18px)}
+#gate button{display:flex;flex-direction:column;align-items:center;gap:14px;width:170px;padding:36px 16px;color:#fff;border:1px solid var(--line);border-radius:85px/120px;background:linear-gradient(160deg,rgba(191,219,254,.2),rgba(15,31,61,.8) 45%,rgba(6,11,24,.9));box-shadow:inset 0 1px 0 rgba(191,219,254,.4),0 30px 70px rgba(0,0,0,.6),0 0 60px rgba(59,130,246,.25)}
+#gate .av{width:86px;height:86px;font-size:34px;box-shadow:0 0 0 4px rgba(191,219,254,.35)}#gate small{color:var(--muted)}
 </style>
 </head>
 <body class="{{ 'female-theme' if student.gender == 'Female' else 'male-theme' }}" data-name="{{ student.name }}" data-id="{{ student.student_id }}" data-user="{{ student.username }}" data-year="{{ student.year }}" data-dept="{{ student.department }}">
@@ -209,6 +216,8 @@ input,select,.seg,.btn,.dp button.ar{background:rgba(41,19,29,.9)!important;colo
     <div class="card hov"><div class="ch"><h2><svg class="i"><use href="#pie"/></svg>Quick Stats</h2></div>
       <div class="qs"><div class="donut"><svg viewBox="0 0 150 150"><circle class="bg" cx="75" cy="75" r="62" stroke-dasharray="390 1000"/><circle class="fg" id="arc" cx="75" cy="75" r="62"/></svg><b id="donutPct">0%</b></div>
       <div class="lg"><div><i style="background:#2fbf8f"></i>Present<em id="qP">0</em></div><div><i style="background:var(--bad)"></i>Absent<em id="qA">0</em></div><div><i style="background:#5b6bd6"></i>Total<em id="qT">0</em></div></div></div></div>
+    <div class="card hov login"><div class="ch"><h2><svg class="i"><use href="#user"/></svg>Login Info</h2></div>
+      <p>Register No<b>{{ student.username }}</b></p><p>Department<b>{{ student.department }}</b></p><p>Year<b>{{ student.year }}</b></p></div>
     <div class="card hov"><div class="ch"><h2><svg class="i"><use href="#user"/></svg>Profile</h2><button class="btn" data-go="profile"><svg class="i"><use href="#edit"/></svg>Edit</button></div>
       <div class="pr"><span class="av" id="avCard"></span><div><h3>{{ student.name }}</h3><p>{{ student.year }} {{ student.department }}</p><p>Department : {{ student.department }}</p></div></div></div>
     
@@ -399,8 +408,8 @@ function Planet(){const ref=React.useRef(),[p,setP]=React.useState("");
   if(!window.THREE)return;
   const r=new THREE.WebGLRenderer({alpha:true,antialias:true});r.setSize(200,120,false);ref.current.prepend(r.domElement);
   const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(40,200/120,.1,50);cam.position.z=6;
-  const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.SphereGeometry(1,32,32),new THREE.MeshStandardMaterial({color:0xF0A6BC,emissive:0x701F3A})));
-  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.8,.06,8,80),new THREE.MeshBasicMaterial({color:0xC04B70}));ring.rotation.x=1.25;g.add(ring);g.rotation.z=-.3;g.position.x=.9;
+  const g=new THREE.Group();g.add(new THREE.Mesh(new THREE.SphereGeometry(1,32,32),new THREE.MeshStandardMaterial({color:0xBFDBFE,emissive:0x1D4ED8})));
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(1.8,.06,8,80),new THREE.MeshBasicMaterial({color:0x3B82F6}));ring.rotation.x=1.25;g.add(ring);g.rotation.z=-.3;g.position.x=.9;
   const l=new THREE.DirectionalLight(0xffffff,1);l.position.set(2,2,3);sc.add(g,l);
   (function loop(){g.rotation.y+=.008;r.render(sc,cam);if(!calm)requestAnimationFrame(loop)})();},[]);
  return h("div",{className:"planet",ref:ref},h("em",null,p));}
@@ -408,7 +417,7 @@ if(window.React&&side){mount("prepend",h(Head));mount("append",h(Planet));}
 
 if(window.THREE){const r=new THREE.WebGLRenderer({canvas:document.getElementById("bg3d"),alpha:true,antialias:true});
  const sc=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,100);cam.position.z=10;
- const lines=[[0xF0A6BC,2],[0xC04B70,-.5],[0x701F3A,-3],[0xC04B70,3.5]].map(([c,y],i)=>{
+ const lines=[[0xBFDBFE,2],[0x3B82F6,-.5],[0x1D4ED8,-3],[0x3B82F6,3.5]].map(([c,y],i)=>{
   const pts=[-14,-7,0,7,14].map((x,k)=>new THREE.Vector3(x,y+Math.sin(k*1.7+i*2)*1.6,-i));
   const curve=new THREE.CatmullRomCurve3(pts),g=new THREE.Group();
   [[.025,.9],[.12,.14]].forEach(([w,o])=>g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,120,w,8),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false}))));
@@ -417,12 +426,19 @@ if(window.THREE){const r=new THREE.WebGLRenderer({canvas:document.getElementById
  if(!calm)(function loop(t){lines.forEach((g,i)=>g.position.y=Math.sin((t||0)/1800+i*1.5)*.35);r.render(sc,cam);requestAnimationFrame(loop)})(0);}
 
 if(window.gsap&&!calm){
- if(innerWidth>860){gsap.from(side,{x:-60,rotationY:25,transformPerspective:900,opacity:0,duration:1,ease:"power3.out",clearProps:"all"});
+ if(innerWidth>860){0&&gsap.from(side,{x:-60,rotationY:25,transformPerspective:900,opacity:0,duration:1,ease:"power3.out",clearProps:"all"});
   side.addEventListener("mousemove",e=>{const b=side.getBoundingClientRect();gsap.to(side,{rotationY:((e.clientX-b.left)/b.width-.5)*8,transformPerspective:900,duration:.4})});
   side.addEventListener("mouseleave",()=>gsap.to(side,{rotationY:0,duration:.6}));}
  const enter=()=>gsap.from(".view.on .card, .view.on .page-h",{y:24,opacity:0,stagger:.07,duration:.6,ease:"power3.out",clearProps:"all"});
- enter();document.addEventListener("click",e=>{if(e.target.closest("[data-go]"))setTimeout(enter,0)});}
+ document.addEventListener("click",e=>{if(e.target.closest("[data-go]"))setTimeout(enter,0)});}
 })();
+</script>
+<div id="gate"><button type="button" aria-label="Open dashboard"><span class="av">{{ student.name[:1] }}</span><b>{{ student.name }}</b><small>Tap to open</small></button></div>
+<script>
+(function(){const g=document.getElementById("gate"),b=g.querySelector("button");b.focus();
+b.onclick=()=>{if(!window.gsap){g.remove();return}
+gsap.to(b,{scale:1.25,rotationY:90,transformPerspective:900,duration:.5,ease:"power2.in"});
+gsap.to(g,{opacity:0,delay:.35,duration:.4,onComplete:()=>{g.remove();gsap.from(".side,.view.on .card",{y:30,opacity:0,stagger:.08,duration:.6,ease:"power3.out",clearProps:"all"})}})};})();
 </script>
 </body>
 </html>
