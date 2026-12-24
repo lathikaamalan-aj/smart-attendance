@@ -156,6 +156,22 @@ input,select,.seg,.btn,.dp button.ar{background:rgba(15,31,61,.9)!important;colo
 #gate button{display:flex;flex-direction:column;align-items:center;gap:14px;width:170px;padding:36px 16px;color:#fff;border:1px solid var(--line);border-radius:85px/120px;background:linear-gradient(160deg,rgba(191,219,254,.2),rgba(15,31,61,.8) 45%,rgba(6,11,24,.9));box-shadow:inset 0 1px 0 rgba(191,219,254,.4),0 30px 70px rgba(0,0,0,.6),0 0 60px rgba(59,130,246,.25)}
 #gate .av{width:86px;height:86px;font-size:34px;box-shadow:0 0 0 4px rgba(191,219,254,.35)}#gate small{color:var(--muted)}
 </style>
+<style>
+:root,body.male-theme,body.female-theme{--bg:#f3f7ff;--card:rgba(255,255,255,.78);--soft:#eef4ff;--line:rgba(59,130,246,.2);--ink:#0b1f4d;--text:#24365f;--muted:#64779f;--ac:#2563eb;--ac2:#1d4ed8;--acs:#e3edff;--acl:#bfdbfe;--ok-bg:#e6f8f0;--bad-bg:#fdecec;--warn-bg:#fff5de}
+html{background:#f3f7ff;color-scheme:light}
+.top,footer{background:rgba(255,255,255,.75)!important}
+.pop,.mo .card{background:#fff!important}
+input,select,.seg,.btn,.dp button.ar{background:#fff!important}
+.seg button.on,.btn:hover{background:#2563eb!important}
+.nl .i,.link,.ibtn,.tg,.planet em{color:#2563eb}
+.side{background:linear-gradient(160deg,rgba(255,255,255,.95),rgba(227,237,255,.75))!important;box-shadow:inset 0 1px 0 #fff,0 24px 50px rgba(37,99,235,.18)}
+.nl.on{background:linear-gradient(90deg,#dbe8ff,#eef4ff);color:#1d4ed8}.nl.on .i{background:#2563eb;color:#fff}
+.sh b,.login b{color:#0b1f4d}.planet{background:#eef4ff}
+@media(max-width:860px){.side{background:#fff!important}}
+#gate{background:rgba(243,247,255,.86)}
+#gate button{position:relative;color:#0b1f4d;background:linear-gradient(160deg,#fff,#e3edff);box-shadow:inset 0 1px 0 #fff,0 30px 60px rgba(37,99,235,.25)}
+.rg{position:fixed;width:90px;height:90px;margin:-45px 0 0 -45px;border-radius:50%;border:3px solid #3b82f6;z-index:201;pointer-events:none}
+</style>
 </head>
 <body class="{{ 'female-theme' if student.gender == 'Female' else 'male-theme' }}" data-name="{{ student.name }}" data-id="{{ student.student_id }}" data-user="{{ student.username }}" data-year="{{ student.year }}" data-dept="{{ student.department }}">
 
@@ -420,7 +436,7 @@ if(window.THREE){const r=new THREE.WebGLRenderer({canvas:document.getElementById
  const lines=[[0xBFDBFE,2],[0x3B82F6,-.5],[0x1D4ED8,-3],[0x3B82F6,3.5]].map(([c,y],i)=>{
   const pts=[-14,-7,0,7,14].map((x,k)=>new THREE.Vector3(x,y+Math.sin(k*1.7+i*2)*1.6,-i));
   const curve=new THREE.CatmullRomCurve3(pts),g=new THREE.Group();
-  [[.025,.9],[.12,.14]].forEach(([w,o])=>g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,120,w,8),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,blending:THREE.AdditiveBlending,depthWrite:false}))));
+  [[.025,.9],[.12,.14]].forEach(([w,o])=>g.add(new THREE.Mesh(new THREE.TubeGeometry(curve,120,w,8),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:o,depthWrite:false}))));
   sc.add(g);return g});
  const size=()=>{r.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();r.render(sc,cam)};addEventListener("resize",size);size();
  if(!calm)(function loop(t){lines.forEach((g,i)=>g.position.y=Math.sin((t||0)/1800+i*1.5)*.35);r.render(sc,cam);requestAnimationFrame(loop)})(0);}
@@ -436,9 +452,17 @@ if(window.gsap&&!calm){
 <div id="gate"><button type="button" aria-label="Open dashboard"><span class="av">{{ student.name[:1] }}</span><b>{{ student.name }}</b><small>Tap to open</small></button></div>
 <script>
 (function(){const g=document.getElementById("gate"),b=g.querySelector("button");b.focus();
-b.onclick=()=>{if(!window.gsap){g.remove();return}
-gsap.to(b,{scale:1.25,rotationY:90,transformPerspective:900,duration:.5,ease:"power2.in"});
-gsap.to(g,{opacity:0,delay:.35,duration:.4,onComplete:()=>{g.remove();gsap.from(".side,.view.on .card",{y:30,opacity:0,stagger:.08,duration:.6,ease:"power3.out",clearProps:"all"})}})};})();
+b.onclick=()=>{if(!window.gsap||matchMedia("(prefers-reduced-motion: reduce)").matches){g.remove();return}
+b.disabled=true;const av=b.querySelector(".av"),r=av.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,o={v:150};
+const rings=[0,1,2].map(()=>{const e=document.createElement("i");e.className="rg";e.style.left=x+"px";e.style.top=y+"px";document.body.append(e);return e});
+gsap.timeline()
+.to(av,{rotationY:360,scale:1.35,duration:.7,ease:"back.out(2)"})
+.fromTo(rings,{scale:1,opacity:.9},{scale:14,opacity:0,duration:1,stagger:.14,ease:"power2.out",onComplete:()=>rings.forEach(e=>e.remove())},.35)
+.to(b,{scale:.4,opacity:0,duration:.45,ease:"back.in(1.6)"},.7)
+.to(o,{v:0,duration:.8,ease:"power3.inOut",onUpdate:()=>{g.style.clipPath=`circle(${o.v}% at ${x}px ${y}px)`},onComplete:()=>g.remove()},.9)
+.from(".top",{y:-72,duration:.6,ease:"power3.out",clearProps:"all"},1.15)
+.from(".side",{x:-80,opacity:0,duration:.7,ease:"power3.out",clearProps:"all"},1.2)
+.from(".view.on .card",{y:40,scale:.94,opacity:0,stagger:.12,duration:.7,ease:"back.out(1.4)",clearProps:"all"},1.3);};})();
 </script>
 </body>
 </html>
