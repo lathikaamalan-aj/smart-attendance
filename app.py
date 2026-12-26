@@ -3965,7 +3965,7 @@ def upload_faculty_csv():
 @app.route("/test")
 def test():
 
-    return "FLASK IS WORKING"
+    return "FLASK IS WORKING - V3"
 
 
 # =========================================================
