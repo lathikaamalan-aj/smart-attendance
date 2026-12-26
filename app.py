@@ -1346,42 +1346,30 @@ def view_students():
 def api_students():
 
     if session.get("role") != "admin":
-        return jsonify({
-            "success": False,
-            "message": "Access Denied"
-        }), 403
+        return jsonify({"success": False, "message": "Access Denied"}), 403
 
     try:
-
         db = get_db_connection()
-
-        students = db.execute("""
-            SELECT
-                id,
-                student_id,
-                name,
-                username,
-                year,
-                department
+        rows = db.execute("""
+            SELECT id, student_id, name, username, year, department, email, phone
             FROM students
             ORDER BY id ASC
         """).fetchall()
-
         db.close()
 
-        return jsonify([
-            dict(student)
-            for student in students
-        ])
+        labels = {"I": "1st Year", "II": "2nd Year",
+                  "III": "3rd Year", "IV": "4th Year"}
+        students = []
+        for r in rows:
+            s = dict(r)
+            s["year"] = labels.get(normalize_year(s["year"]).upper(), s["year"])
+            students.append(s)
+
+        return jsonify(students)
 
     except Exception as e:
-
         print("GET STUDENTS ERROR:", e)
-
-        return jsonify({
-            "success": False,
-            "message": str(e)
-        }), 500
+        return jsonify({"success": False, "message": str(e)}), 500
 
 
 # =========================================================
@@ -1392,120 +1380,57 @@ def api_students():
 def update_student():
 
     if session.get("role") != "admin":
-
-        return jsonify({
-            "success": False,
-            "message": "Access Denied"
-        }), 403
+        return jsonify({"success": False, "message": "Access Denied"}), 403
 
     try:
-
-        data = request.get_json()
-
+        data = request.get_json(silent=True) or {}
         student_db_id = data.get("id")
-        name = data.get("name", "").strip()
-        year = data.get("year", "").strip()
-        department = data.get("department", "").strip()
+        name, email, phone, year, department = [
+            str(data.get(k, "")).strip()
+            for k in ("name", "email", "phone", "year", "department")
+        ]
 
-        # VALIDATION
-        if not student_db_id:
-
-            return jsonify({
-                "success": False,
-                "message": "Student ID is missing."
-            }), 400
-
-        if not name or not year or not department:
-
-            return jsonify({
-                "success": False,
-                "message": "Please fill all fields."
-            }), 400
+        if not all([student_db_id, name, year, department]):
+            return jsonify({"success": False, "message": "Please fill all fields."}), 400
 
         db = get_db_connection()
-
-        # FIND EXISTING STUDENT
-        student = db.execute("""
-            SELECT *
-            FROM students
-            WHERE id = ?
-        """, (student_db_id,)).fetchone()
+        student = db.execute(
+            "SELECT * FROM students WHERE id = ?", (student_db_id,)
+        ).fetchone()
 
         if not student:
-
             db.close()
-
-            return jsonify({
-                "success": False,
-                "message": "Student not found."
-            }), 404
+            return jsonify({"success": False, "message": "Student not found."}), 404
 
         old_username = student["username"]
         username = student["student_id"]   # always the register number
 
-        # CHECK USERNAME
-        existing_user = db.execute("""
-            SELECT *
-            FROM users
-            WHERE username = ?
-        """, (username,)).fetchone()
-
-        if existing_user and username != old_username:
-
+        if username != old_username and db.execute(
+            "SELECT id FROM users WHERE username = ?", (username,)
+        ).fetchone():
             db.close()
+            return jsonify({"success": False, "message": "Username already exists."}), 400
 
-            return jsonify({
-                "success": False,
-                "message": "Username already exists."
-            }), 400
-
-        # UPDATE STUDENTS TABLE
         db.execute("""
             UPDATE students
-            SET
-                name = ?,
-                username = ?,
-                year = ?,
-                department = ?
+            SET name = ?, username = ?, year = ?, department = ?,
+                email = ?, phone = ?
             WHERE id = ?
-        """, (
-            name,
-            username,
-            year,
-            department,
-            student_db_id
-        ))
+        """, (name, username, year, department, email, phone, student_db_id))
 
-        # UPDATE USERS TABLE
         db.execute("""
-            UPDATE users
-            SET username = ?
-            WHERE username = ?
-            AND role = 'student'
-        """, (
-            username,
-            old_username
-        ))
+            UPDATE users SET username = ?, email = ?
+            WHERE username = ? AND role = 'student'
+        """, (username, email, old_username))
 
         db.commit()
         db.close()
 
-        return jsonify({
-
-            "success": True,
-
-            "message":
-            f"{name} updated successfully."
-        })
+        return jsonify({"success": True, "message": f"{name} updated successfully."})
 
     except Exception as e:
-
         print("UPDATE STUDENT ERROR:", e)
-
-        return jsonify({
-            "success": False,
-            "message": str(e)
-        }), 500
+        return jsonify({"success": False, "message": str(e)}), 500
 
 
 # =========================================================
