@@ -110,13 +110,13 @@ def ensure_user_email_column():
             UPDATE users
             SET email = (
                 SELECT s.email FROM students s
-                WHERE s.username = users.username
+                WHERE s.student_id = users.username
             )
             WHERE role = 'student'
               AND (email IS NULL OR TRIM(email) = '')
               AND EXISTS (
                 SELECT 1 FROM students s
-                WHERE s.username = users.username
+                WHERE s.student_id = users.username
                   AND s.email IS NOT NULL AND TRIM(s.email) <> ''
               )
         """)
@@ -518,9 +518,6 @@ def forgot_password_reset():
             return jsonify({"success": False, "message": "OTP expired. Request a new one."}), 400
 
         db.execute("UPDATE users SET password = ? WHERE id = ?", (new_password, user_id))
-        user = db.execute("SELECT username, role FROM users WHERE id = ?", (user_id,)).fetchone()
-        if user and user["role"] == "student":
-            db.execute("UPDATE students SET password = ? WHERE username = ?", (new_password, user["username"]))
         db.execute("DELETE FROM password_reset_otps WHERE user_id = ?", (user_id,))
         db.commit()
         session.pop("password_reset_user_id", None)
@@ -581,12 +578,12 @@ def register():
 
         existing_student = db.execute(
             """
-            SELECT student_id, username
+            SELECT student_id
             FROM students
-            WHERE student_id = ? OR username = ?
+            WHERE student_id = ?
             LIMIT 1
             """,
-            (student_id, username)
+            (student_id,)
         ).fetchone()
 
         if existing_student:
@@ -612,10 +609,10 @@ def register():
         db.execute(
             """
             INSERT INTO students
-            (student_id, name, username, password, year, department, email, phone)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            (student_id, name, year, department, email, phone)
+            VALUES (?, ?, ?, ?, ?, ?)
             """,
-            (student_id, name, username, password, year, department, email, phone)
+            (student_id, name, year, department, email, phone)
         )
 
         db.execute(
@@ -1082,8 +1079,8 @@ def upload_students_csv():
                 continue
 
             if db.execute(
-                "SELECT 1 FROM students WHERE student_id = ? OR username = ?",
-                (student_id, username)
+                "SELECT 1 FROM students WHERE student_id = ?",
+                (student_id,)
             ).fetchone() or db.execute(
                 "SELECT 1 FROM users WHERE username = ?", (username,)
             ).fetchone():
@@ -1099,17 +1096,13 @@ def upload_students_csv():
                     (
                         student_id,
                         name,
-                        username,
-                        password,
                         year,
                         department
                     )
-                    VALUES (?, ?, ?, ?, ?, ?)
+                    VALUES (?, ?, ?, ?)
                 """, (
                     student_id,
                     name,
-                    username,
-                    password,
                     year,
                     department
                 ))
@@ -1248,17 +1241,13 @@ def add_student():
             (
                 student_id,
                 name,
-                username,
-                password,
                 year,
                 department
             )
-            VALUES (?, ?, ?, ?, ?, ?)
+            VALUES (?, ?, ?, ?)
         """, (
             student_id,
             name,
-            username,
-            password,
             year,
             department
         ))
@@ -1311,20 +1300,13 @@ def view_students():
         db = get_db_connection()
 
         students = db.execute("""
-            SELECT
-                id,
-                student_id,
-                name,
-                username,
-                year,
-                department
-            FROM students
-            ORDER BY id ASC
+            SELECT * FROM students ORDER BY id ASC
         """).fetchall()
 
         db.close()
 
-        students = [dict(student) for student in students]
+        students = [{k: v for k, v in dict(student).items() if k != "password"}
+                    for student in students]
 
         return render_template(
             "view_students.html",
@@ -1351,9 +1333,7 @@ def api_students():
     try:
         db = get_db_connection()
         rows = db.execute("""
-            SELECT id, student_id, name, username, year, department, email, phone
-            FROM students
-            ORDER BY id ASC
+            SELECT * FROM students ORDER BY id ASC
         """).fetchall()
         db.close()
 
@@ -1362,6 +1342,7 @@ def api_students():
         students = []
         for r in rows:
             s = dict(r)
+            s.pop("password", None)
             s["year"] = labels.get(normalize_year(s["year"]).upper(), s["year"])
             students.append(s)
 
@@ -1402,26 +1383,18 @@ def update_student():
             db.close()
             return jsonify({"success": False, "message": "Student not found."}), 404
 
-        old_username = student["username"]
-        username = student["student_id"]   # always the register number
-
-        if username != old_username and db.execute(
-            "SELECT id FROM users WHERE username = ?", (username,)
-        ).fetchone():
-            db.close()
-            return jsonify({"success": False, "message": "Username already exists."}), 400
+        username = str(student["student_id"])   # login name = register number
 
         db.execute("""
             UPDATE students
-            SET name = ?, username = ?, year = ?, department = ?,
-                email = ?, phone = ?
+            SET name = ?, year = ?, department = ?, email = ?, phone = ?
             WHERE id = ?
-        """, (name, username, year, department, email, phone, student_db_id))
+        """, (name, year, department, email, phone, student_db_id))
 
         db.execute("""
-            UPDATE users SET username = ?, email = ?
+            UPDATE users SET email = ?
             WHERE username = ? AND role = 'student'
-        """, (username, email, old_username))
+        """, (email, username))
 
         db.commit()
         db.close()
@@ -1478,7 +1451,7 @@ def delete_student():
                 "message": "Student not found."
             }), 404
 
-        username = student["username"]
+        username = str(student["student_id"])
         name = student["name"]
 
         # DELETE STUDENT
@@ -2133,28 +2106,16 @@ def student():
     # 3. Fetch this student's row using the logged-in username
     conn = get_db_connection()
 
-    # Support databases created before the gender column was added.
-    columns = [row["name"] for row in conn.execute("PRAGMA table_info(students)").fetchall()]
+    row = conn.execute(
+        "SELECT * FROM students WHERE student_id = ?",
+        (session["username"],)
+    ).fetchone()
 
-    if "gender" in columns:
-        student_row = conn.execute(
-            """
-            SELECT id, student_id, name, username, year, department, gender
-            FROM students
-            WHERE username = ?
-            """,
-            (session["username"],)
-        ).fetchone()
-    else:
-        student_row = conn.execute(
-            """
-            SELECT id, student_id, name, username, year, department,
-                   NULL AS gender
-            FROM students
-            WHERE username = ?
-            """,
-            (session["username"],)
-        ).fetchone()
+    student_row = None
+    if row is not None:
+        student_row = dict(row)
+        student_row["username"] = student_row["student_id"]
+        student_row.setdefault("gender", None)
 
     conn.close()
 
@@ -2193,7 +2154,7 @@ def api_timetable():
         student = db.execute("""
             SELECT student_id, year, department
             FROM students
-            WHERE username = ?
+            WHERE student_id = ?
             LIMIT 1
         """, (session.get("username"),)).fetchone()
 
@@ -2265,7 +2226,7 @@ def api_attendance_summary():
 
     try:
         student = db.execute("""
-            SELECT student_id FROM students WHERE username = ? LIMIT 1
+            SELECT student_id FROM students WHERE student_id = ? LIMIT 1
         """, (session.get("username"),)).fetchone()
 
         present = absent = 0
@@ -2322,7 +2283,7 @@ def api_attendance_report():
 
     try:
         student = db.execute(
-            "SELECT student_id FROM students WHERE username = ? LIMIT 1",
+            "SELECT student_id FROM students WHERE student_id = ? LIMIT 1",
             (session.get("username"),)
         ).fetchone()
 
@@ -4033,8 +3994,6 @@ def init_db():
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
                 student_id TEXT UNIQUE NOT NULL,
                 name TEXT NOT NULL,
-                username TEXT UNIQUE NOT NULL,
-                password TEXT NOT NULL,
                 year TEXT,
                 department TEXT,
                 email TEXT,
