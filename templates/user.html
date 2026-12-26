@@ -526,4 +526,5 @@ const watch=(el,f)=>{new MutationObserver(f).observe(el,{childList:true,characte
 <script>{const h=new Date().getHours();document.getElementById("greet").textContent=h<12?"Good Morning":h<17?"Good Afternoon":"Good Evening"}</script>
 <script>document.getElementById("bSearch").addEventListener("keydown",e=>{if(e.key!=="Enter")return;const t=e.target.value.trim();document.querySelector('.nl[data-go="subjects"]').click();const q=document.getElementById("subQ");q.value=t;q.dispatchEvent(new Event("input",{bubbles:true}))})</script>
 </body>
+{% include "aira.html" %}
 </html>
